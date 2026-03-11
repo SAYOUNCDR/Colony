@@ -14,8 +14,13 @@ Bun.serve<{ id: string }>({
         // 1. When a player connects
         open(ws) {
             players.set(ws.data.id, { id: ws.data.id, x: 0, y: 0 });
-            ws.subscribe("map-room"); // Drop them into a room
+            ws.subscribe("map-room");
             console.log(`Player ${ws.data.id} joined.`);
+
+            // Broadcast the current player list to everyone
+            const gameState = JSON.stringify(Object.fromEntries(players));
+            ws.publish("map-room", gameState);
+            ws.send(gameState);
         },
 
         // 2. When a player moves
